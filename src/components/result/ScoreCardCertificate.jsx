@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import Link from "next/link";
 import jsPDF from "jspdf";
+import { ColoredErrorList, metricValueClass, finalResultClass } from "@/components/result/resultColors";
 import LearningReChart from "@/components/result/LearningReChart";
 import useFitResultFrame from "@/components/result/useFitResultFrame";
 import { formatResultDateDDMM } from "@/lib/formatResultDate";
@@ -211,7 +212,7 @@ export default function ScoreCardCertificate({ data }) {
                 {typingSimpleMetrics.map((row, idx) => (
                   <tr key={idx} className="font-bold">
                     <td className="border border-black p-1 text-left">{row.label}</td>
-                    <td className="border border-black p-1">{row.value}</td>
+                    <td className={`border border-black p-1 ${metricValueClass(row.label)}`}>{row.value}</td>
                   </tr>
                 ))}
               </tbody>
@@ -223,15 +224,15 @@ export default function ScoreCardCertificate({ data }) {
                   {typingMetrics.map((row, idx) => (
                     <tr key={idx} className="font-bold">
                       <td className="border border-black p-1 text-left">{row.label}</td>
-                      <td className="border border-black p-1">{row.value}</td>
+                      <td className={`border border-black p-1 ${metricValueClass(row.label)}`}>{row.value}</td>
                       <td className="border border-black p-1 text-left">{row.label2}</td>
-                      <td className="border border-black p-1">{row.value2}</td>
+                      <td className={`border border-black p-1 ${metricValueClass(row.label2)}`}>{row.value2}</td>
                     </tr>
                   ))}
                   {finalResultNote && (
                     <tr className="font-bold">
                       <td className="border border-black p-1 text-left">Final Result</td>
-                      <td colSpan={3} className="border border-black p-1 text-left">
+                      <td colSpan={3} className={`border border-black p-1 text-left ${finalResultClass(finalResultNote)}`}>
                         {finalResultNote}
                       </td>
                     </tr>
@@ -244,7 +245,7 @@ export default function ScoreCardCertificate({ data }) {
                     Total Errors: {errors.length} Typed [Record]
                     {remarks ? ` — Remarks: ${remarks}` : ""}
                   </p>
-                  <p className="break-words">{errors.slice(0, 20).join(", ")}</p>
+                  <ColoredErrorList errors={errors} />
                 </div>
               )}
             </div>
@@ -379,7 +380,7 @@ export default function ScoreCardCertificate({ data }) {
                 Total Errors: {errors.length} Typed [Record]
                 {remarks ? ` — Remarks: ${remarks}` : ""}
               </p>
-              <p className="break-words">{errors.slice(0, 20).join(", ")}</p>
+              <ColoredErrorList errors={errors} />
             </div>
           )}
 

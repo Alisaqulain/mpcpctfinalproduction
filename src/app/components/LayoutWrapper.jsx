@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import Header from "./common/Header";
 import Footer from "./common/Footer";
+import DisclaimerPopup from "./DisclaimerPopup";
 
 const FloatingGrowthWidgets = dynamic(() => import("./FloatingGrowthWidgets"), {
   ssr: false,
@@ -47,6 +48,7 @@ export default function LayoutWrapper({ children }) {
         {children}
       </main>
       {!hideFooter && <Footer />}
+      {!hideLayout && <DisclaimerPopup />}
       {(showWhatsApp || !hideLayout) && (
         <FloatingGrowthWidgets minimal={hideLayout} showWhatsApp={showWhatsApp} />
       )}

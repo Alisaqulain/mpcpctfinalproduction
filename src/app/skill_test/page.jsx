@@ -9,7 +9,7 @@ export default function TypingTutor() {
   const [duration, setDuration] = useState(5);
   const [selected, setSelected] = useState("");
   const [selectedExam, setSelectedExam] = useState("");
-  const [backspace, setBackspace] = useState("OFF");
+  const [backspace, setBackspace] = useState("ON");
   const [showUploadForm, setShowUploadForm] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [currentUserId, setCurrentUserId] = useState(null);

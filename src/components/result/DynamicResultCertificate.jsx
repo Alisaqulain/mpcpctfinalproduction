@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import Link from "next/link";
 import jsPDF from "jspdf";
+import { ColoredErrorList, metricValueClass, finalResultClass } from "@/components/result/resultColors";
 import LearningReChart from "@/components/result/LearningReChart";
 import useFitResultFrame from "@/components/result/useFitResultFrame";
 import { DEFAULT_PROFILE_AVATAR } from "@/lib/userProfile";
@@ -301,7 +302,7 @@ export default function DynamicResultCertificate({ data }) {
                     Total Errors: {errors.length} Typed [Record]
                     {remarks ? ` — Remarks: ${remarks}` : ""}
                   </p>
-                  <p className="break-words">{errors.slice(0, 20).join(", ")}</p>
+                  <ColoredErrorList errors={errors} />
                 </div>
               )}
             </div>
@@ -314,11 +315,11 @@ export default function DynamicResultCertificate({ data }) {
                   {typingMetrics.map((row, idx) => (
                     <tr key={idx} className="font-bold">
                       <td className="border p-1 text-left">{row.label}</td>
-                      <td className="border p-1">{row.value}</td>
+                      <td className={`border p-1 ${metricValueClass(row.label)}`}>{row.value}</td>
                       {row.label2 && (
                         <>
                           <td className="border p-1">{row.label2}</td>
-                          <td className="border p-1">{row.value2}</td>
+                          <td className={`border p-1 ${metricValueClass(row.label2)}`}>{row.value2}</td>
                         </>
                       )}
                     </tr>
@@ -326,7 +327,7 @@ export default function DynamicResultCertificate({ data }) {
                   {finalResultNote && (
                     <tr className="font-bold">
                       <td className="border p-1 text-left">Final Result</td>
-                      <td colSpan={3} className="border p-1 text-left">
+                      <td colSpan={3} className={`border p-1 text-left ${finalResultClass(finalResultNote)}`}>
                         {finalResultNote}
                       </td>
                     </tr>
@@ -339,7 +340,7 @@ export default function DynamicResultCertificate({ data }) {
                     Total Errors: {errors.length} Typed [Record]
                     {remarks ? ` — Remarks: ${remarks}` : ""}
                   </p>
-                  <p className="break-words">{errors.slice(0, 20).join(", ")}</p>
+                  <ColoredErrorList errors={errors} />
                 </div>
               )}
             </div>
@@ -351,7 +352,7 @@ export default function DynamicResultCertificate({ data }) {
                 {typingSimpleMetrics.map((row, idx) => (
                   <tr key={idx} className="font-bold">
                     <td className="border p-1 text-left">{row.label}</td>
-                    <td className="border p-1">{row.value}</td>
+                    <td className={`border p-1 ${metricValueClass(row.label)}`}>{row.value}</td>
                   </tr>
                 ))}
               </tbody>

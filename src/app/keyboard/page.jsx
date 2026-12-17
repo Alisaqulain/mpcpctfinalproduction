@@ -521,9 +521,7 @@ function PortraitMobileView({
         </div>
         <button
           onClick={onClose}
-          className={`py-1.5 px-3 rounded-lg shadow-lg min-h-[32px] h-8 font-medium text-xs leading-none ${
-            isDarkMode ? "bg-red-600 text-white hover:bg-red-700" : "bg-white text-black border border-gray-300 hover:bg-gray-100"
-          }`}
+          className="py-1.5 px-3 rounded-lg shadow-lg min-h-[32px] h-8 font-medium text-xs leading-none bg-red-600 text-white hover:bg-red-700"
           aria-label="Close and go to result"
         >
           Close
@@ -582,7 +580,7 @@ function PortraitMobileView({
                     status: keyStatusForThisKey,
                     passed,
                     isPressed,
-                    idleClass: "bg-white text-black border-gray-300",
+                    idleClass: "bg-white text-black border-gray-800",
                   })}
                   border
                 `}
@@ -1032,7 +1030,7 @@ function LandscapeMobileView({
                       status: keyStatusForThisKey,
                       passed,
                       isPressed,
-                      idleClass: "bg-white text-black border-gray-300",
+                      idleClass: "bg-white text-black border-gray-800",
                     })}
                   border
                 `}
@@ -1096,8 +1094,8 @@ function LandscapeMobileView({
               /* LANDSCAPE: Base keyboard styles - original key sizes; container slightly wider */
               /* Only affects landscape-keyboard-small, not desktop keyboard-container */
               .landscape-keyboard-small {
-                width: calc(100% - 94px) !important;
-                max-width: calc(100% - 94px) !important;
+                width: calc(100% - 140px) !important;
+                max-width: calc(100% - 140px) !important;
                 margin-left: 0 !important;
                 margin-right: 0 !important;
                 transform-origin: left top !important;
@@ -1111,8 +1109,9 @@ function LandscapeMobileView({
                 left: 0.5rem !important;
                 top: 0 !important;
                 margin-top: 0 !important;
-                width: calc(100% - 94px) !important;
-                max-width: calc(100% - 94px) !important;
+                /* Reserve 140px on the right for the stats column (126px) + gap */
+                width: calc(100% - 140px) !important;
+                max-width: calc(100% - 140px) !important;
                 padding-left: 0 !important;
                 padding-right: 0 !important;
                 margin-left: 0 !important;
@@ -1252,48 +1251,48 @@ function LandscapeMobileView({
               @media (min-width: 1400px) {
                 .landscape-keyboard-small {
                   transform: scale(1.13) !important;
-                  width: 99vw !important;
-                  max-width: 99vw !important;
+                  width: calc((100% - 140px) / 1.13) !important;
+                  max-width: calc((100% - 140px) / 1.13) !important;
                 }
               }
               
               @media (min-width: 1200px) and (max-width: 1399px) {
                 .landscape-keyboard-small {
                   transform: scale(1.03) !important;
-                  width: 99vw !important;
-                  max-width: 99vw !important;
+                  width: calc((100% - 140px) / 1.03) !important;
+                  max-width: calc((100% - 140px) / 1.03) !important;
                 }
               }
               
               @media (min-width: 1000px) and (max-width: 1199px) {
                 .landscape-keyboard-small {
                   transform: scale(0.98) !important;
-                  width: 99vw !important;
-                  max-width: 99vw !important;
+                  width: calc((100% - 140px) / 0.98) !important;
+                  max-width: calc((100% - 140px) / 0.98) !important;
                 }
               }
               
               @media (min-width: 800px) and (max-width: 999px) {
                 .landscape-keyboard-small {
                   transform: scale(0.88) !important;
-                  width: 97vw !important;
-                  max-width: 97vw !important;
+                  width: calc((100% - 140px) / 0.88) !important;
+                  max-width: calc((100% - 140px) / 0.88) !important;
                 }
               }
               
               @media (min-width: 600px) and (max-width: 799px) {
                 .landscape-keyboard-small {
                   transform: scale(0.78) !important;
-                  width: 97vw !important;
-                  max-width: 97vw !important;
+                  width: calc((100% - 140px) / 0.78) !important;
+                  max-width: calc((100% - 140px) / 0.78) !important;
                 }
               }
               
               @media (max-width: 599px) {
                 .landscape-keyboard-small {
                   transform: scale(0.73) !important;
-                  width: 97vw !important;
-                  max-width: 97vw !important;
+                  width: calc((100% - 140px) / 0.73) !important;
+                  max-width: calc((100% - 140px) / 0.73) !important;
                 }
               }
             `}</style>

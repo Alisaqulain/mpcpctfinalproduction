@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { getLearningData, getLessonContent } from "@/lib/learningData";
 import { useHindiTyping } from "@/hooks/useHindiTyping";
-import { normalizeDevanagariOrder } from "@/lib/hindiTyping";
+import { normalizeDevanagariOrder, hindiCompareKey } from "@/lib/hindiTyping";
 import ReplaceNavLink from "@/components/common/ReplaceNavLink";
 import { resolveUserProfileUrl, readExamUserDataFromStorage, DEFAULT_PROFILE_AVATAR } from "@/lib/userProfile";
 import { formatResultDateDDMM } from "@/lib/formatResultDate";
@@ -64,6 +64,7 @@ function DesktopView({
   typedText,
   handleChange,
   handleKeyDown,
+  lockCaretToEnd,
   isPaused,
   isCompleted,
   renderColoredWords,
@@ -189,7 +190,7 @@ function DesktopView({
               <>
                   <div
                     ref={containerRef}
-                    className={`typing-passage-font leading-relaxed overflow-y-auto min-h-[100px] max-h-[100px] lg:min-h-[200px] lg:max-h-[250px] mt-0 pt-0 break-words w-full${isHindiTyping ? " hindi-text" : " font-sans"}`}
+                    className={`typing-passage-font select-none leading-relaxed overflow-y-auto min-h-[100px] max-h-[100px] lg:min-h-[200px] lg:max-h-[250px] mt-0 pt-0 break-words w-full${isHindiTyping ? " hindi-text" : " font-sans"}`}
                     lang={isHindiTyping ? "hi" : undefined}
                     style={{
                       ...typingFontStyle(fontSize),
@@ -237,6 +238,9 @@ function DesktopView({
                   onInput={handleChange}
                   onChange={handleChange}
                   onKeyDown={handleKeyDown}
+                  onSelect={lockCaretToEnd}
+                  onMouseUp={lockCaretToEnd}
+                  onDrop={(e) => e.preventDefault()}
                   onKeyUp={isHindiTyping && hindiTyping ? (ev) => hindiTyping.handleKeyUp(ev, typedText, setTypedText) : undefined}
                   onFocus={(e) => {
                     // Auto-activate Hindi IME on focus (for mobile devices)
@@ -401,6 +405,7 @@ function PortraitView({
   typedText,
   handleChange,
   handleKeyDown,
+  lockCaretToEnd,
   isPaused,
   isCompleted,
   renderColoredWords,
@@ -654,7 +659,7 @@ function PortraitView({
               <div className="portrait-typing-content flex flex-col flex-1 min-h-0">
                 <div
                   ref={containerRef}
-                  className={`typing-passage-font portrait-passage-scroll leading-relaxed overflow-y-auto mt-0 pt-0 break-words w-full flex-1 min-h-0${isHindiTyping ? " hindi-text" : " font-sans"}`}
+                  className={`typing-passage-font select-none portrait-passage-scroll leading-relaxed overflow-y-auto mt-0 pt-0 break-words w-full flex-1 min-h-0${isHindiTyping ? " hindi-text" : " font-sans"}`}
                   lang={isHindiTyping ? "hi" : undefined}
                   style={{
                     ...typingFontStyle(fontSize + TYPING_FONT_PORTRAIT_BONUS),
@@ -702,6 +707,9 @@ function PortraitView({
                   onInput={handleChange}
                   onChange={handleChange}
                   onKeyDown={handleKeyDown}
+                  onSelect={lockCaretToEnd}
+                  onMouseUp={lockCaretToEnd}
+                  onDrop={(e) => e.preventDefault()}
                   onKeyUp={isHindiTyping && hindiTyping ? (ev) => hindiTyping.handleKeyUp(ev, typedText, setTypedText) : undefined}
                   onFocus={(e) => {
                     if (isHindiTyping) {
@@ -768,6 +776,7 @@ function LandscapeView({
   typedText,
   handleChange,
   handleKeyDown,
+  lockCaretToEnd,
   isPaused,
   isCompleted,
   renderColoredWords,
@@ -956,7 +965,7 @@ function LandscapeView({
                 <div className="landscape-typing-split flex flex-col flex-1 min-h-0 w-full">
                   <div
                     ref={containerRef}
-                    className={`typing-passage-font landscape-typing-passage overflow-y-auto break-words w-full min-h-0 mt-0 pt-0${isHindiTyping ? " hindi-text leading-relaxed" : " font-sans leading-tight"}`}
+                    className={`typing-passage-font select-none landscape-typing-passage overflow-y-auto break-words w-full min-h-0 mt-0 pt-0${isHindiTyping ? " hindi-text leading-relaxed" : " font-sans leading-tight"}`}
                     lang={isHindiTyping ? "hi" : undefined}
                     style={{
                       ...typingFontStyle(fontSize + TYPING_FONT_LANDSCAPE_BONUS, 1.25),
@@ -971,6 +980,9 @@ function LandscapeView({
                     value={typedText}
                     onChange={handleChange}
                     onKeyDown={handleKeyDown}
+                    onSelect={lockCaretToEnd}
+                    onMouseUp={lockCaretToEnd}
+                    onDrop={(e) => e.preventDefault()}
                     disabled={isPaused || isCompleted}
                     className={`typing-input-font landscape-typing-input-field w-full p-1.5 border-t border-gray-400 rounded-md focus:outline-none mt-1 disabled:opacity-50 min-h-0${isHindiTyping ? " hindi-text" : ""}`}
                     placeholder="Type Here..."
@@ -1460,8 +1472,21 @@ function TypingTutorForm() {
   }, []);
 
   const typedWords = typedText.trim().split(/\s+/);
-  const correctWords = typedWords.filter((word, i) => word === words[i]);
-  const wrongWords = typedWords.filter((word, i) => word !== words[i] && word);
+  // Hindi words that look identical can differ in Unicode; compare canonical forms.
+  const isSameWord = (typed, expected) =>
+    isHindiTyping
+      ? typed !== undefined && expected !== undefined && hindiCompareKey(typed) === hindiCompareKey(expected)
+      : typed === expected;
+  const correctWords = typedWords.filter((word, i) => isSameWord(word, words[i]));
+  const wrongWords = typedWords.filter((word, i) => !isSameWord(word, words[i]) && word);
+
+  // Live counters: only judge a word once it is finished (space typed).
+  // The word still being typed is neither correct nor wrong yet, so
+  // Correct + Wrong always equals Total.
+  const wordIsFinished = /\s$/.test(typedText);
+  const finishedTypedWords = wordIsFinished ? typedWords : typedWords.slice(0, -1);
+  const liveCorrectWords = finishedTypedWords.filter((word, i) => word && isSameWord(word, words[i]));
+  const liveWrongWords = finishedTypedWords.filter((word, i) => word && !isSameWord(word, words[i]));
   
   // Calculate total typed words excluding the current word being typed
   // A word is complete if typedText ends with a space or newline, otherwise exclude the last word
@@ -1497,7 +1522,7 @@ function TypingTutorForm() {
         // Build errors for result page
         const errorStrings = [];
         for (let i = 0; i < Math.min(typedWords.length, words.length); i++) {
-          if (typedWords[i] !== words[i]) {
+          if (!isSameWord(typedWords[i], words[i])) {
             errorStrings.push(`${typedWords[i]} [${words[i]}]`);
           }
         }
@@ -1539,7 +1564,7 @@ function TypingTutorForm() {
       // Calculate errors in format "THGe [The]"
       const errorStrings = [];
       for (let i = 0; i < Math.min(typedWords.length, words.length); i++) {
-        if (typedWords[i] !== words[i]) {
+        if (!isSameWord(typedWords[i], words[i])) {
           errorStrings.push(`${typedWords[i]} [${words[i]}]`);
         }
       }
@@ -1680,16 +1705,49 @@ function TypingTutorForm() {
       const grossWpm = Math.floor((typedWords.length / timeInMinutes));
       setWPM(grossWpm);
       // Calculate accuracy
-      const totalTyped = typedWords.length;
-      const correct = correctWords.length;
+      const totalTyped = liveCorrectWords.length + liveWrongWords.length;
+      const correct = liveCorrectWords.length;
       const accuracyCalc = totalTyped > 0 ? Math.round((correct / totalTyped) * 100) : 100;
       setAccuracy(accuracyCalc);
     }
-  }, [elapsedTime, correctWords.length, isPaused, isCompleted, typedWords.length]);
+  }, [elapsedTime, liveCorrectWords.length, liveWrongWords.length, isPaused, isCompleted, typedWords.length]);
 
-  // Removed automatic completion - user must click Submit button
+  // Time up: stop typing and auto-submit the test.
+  useEffect(() => {
+    if (startTime && !isCompleted && timeRemaining <= 0) {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      handleCompletion();
+    }
+  }, [timeRemaining, startTime, isCompleted, handleCompletion]);
+
+  // The caret always stays at the end of the typed text — user can only
+  // correct with Backspace, never click/arrow into the middle.
+  const lockCaretToEnd = (e) => {
+    const el = e.currentTarget || e.target;
+    if (!el || typeof el.setSelectionRange !== "function") return;
+    const end = el.value.length;
+    if (el.selectionStart !== end || el.selectionEnd !== end) {
+      el.setSelectionRange(end, end);
+    }
+  };
+
+  const BLOCKED_NAV_KEYS = [
+    "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
+    "Home", "End", "PageUp", "PageDown", "Delete",
+  ];
 
   const handleKeyDown = (e) => {
+    if (BLOCKED_NAV_KEYS.includes(e.key) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a")) {
+      e.preventDefault();
+      return;
+    }
+    lockCaretToEnd(e);
+    // Ctrl+Backspace would delete a whole word at once — only single Backspace allowed.
+    if (e.key === "Backspace" && (e.ctrlKey || e.altKey || e.metaKey)) {
+      e.preventDefault();
+      return;
+    }
+
     // Handle Hindi typing conversion first
     if (isHindiTyping && hindiTyping.isEnabled) {
       const handled = hindiTyping.handleKeyDown(e, typedText, setTypedText);
@@ -1847,7 +1905,7 @@ function TypingTutorForm() {
       return (
         <p
           key={lineIndex}
-          className="mb-0 break-words w-full"
+          className="mb-0 break-words w-full select-none"
           style={
             isLandscapeMode
               ? {
@@ -1885,7 +1943,7 @@ function TypingTutorForm() {
             
             if (index < highlightedIndex) {
               // Already typed words
-              className = typedWords[index] === word ? "text-green-600" : "text-red-600";
+              className = isSameWord(typedWords[index], word) ? "text-green-600" : "text-red-600";
             } else if (index === highlightedIndex) {
               // Current word being typed (highlighted) - blue on all devices; explicit on mobile so it never shows red
               className = "bg-blue-500 text-white current-word-to-type";
@@ -1933,6 +1991,7 @@ function TypingTutorForm() {
     typedText,
     handleChange,
     handleKeyDown,
+    lockCaretToEnd,
     isPaused,
     isCompleted,
     renderColoredWords,
@@ -1944,12 +2003,12 @@ function TypingTutorForm() {
     wpm,
     accuracy,
     elapsedTime,
-    correctWords,
+    correctWords: liveCorrectWords,
     handleDownloadPDF,
     formatClock,
     timeRemaining,
     words,
-    wrongWords,
+    wrongWords: liveWrongWords,
     typedWords,
     totalTypedWords,
     backspaceCount,

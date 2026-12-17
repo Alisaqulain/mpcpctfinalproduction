@@ -16,7 +16,7 @@ function LoginForm() {
   const [success, setSuccess] = useState("");
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  const redirectUrl = searchParams.get("redirect") || "/profile";
+  const redirectUrl = searchParams.get("redirect") || "/";
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -24,7 +24,7 @@ function LoginForm() {
         const res = await fetch("/api/profile");
         if (res.ok) {
           const data = await res.json();
-          const returnTo = searchParams.get("redirect") || "/profile";
+          const returnTo = searchParams.get("redirect") || "/";
           if (!data.user?.isPhoneVerified) {
             router.push(`/verify-phone?returnTo=${encodeURIComponent(returnTo)}`);
           } else {
@@ -165,7 +165,7 @@ function LoginForm() {
               <div className="flex items-center gap-2">
                 <p className="text-gray-600">No account?</p>
                 <a
-                  href={`/signup${redirectUrl !== "/profile" ? `?redirect=${encodeURIComponent(redirectUrl)}` : ""}`}
+                  href={`/signup${redirectUrl !== "/" ? `?redirect=${encodeURIComponent(redirectUrl)}` : ""}`}
                   className="text-blue-600 hover:text-blue-400 hover:underline"
                 >
                   Sign Up

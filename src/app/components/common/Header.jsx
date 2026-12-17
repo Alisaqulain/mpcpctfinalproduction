@@ -125,7 +125,7 @@ function HeaderInner() {
         }`}
       >
         <div className="z-10 flex-shrink-0 w-[130px] sm:w-[150px] md:w-auto">
-          <a href="/" className="block relative h-16 w-[130px] sm:h-[4.5rem] sm:w-[150px] md:h-20 md:w-[300px] lg:h-24 lg:w-[340px] md:ml-35">
+          <a href="/" className="block relative h-16 w-[130px] sm:h-[4.5rem] sm:w-[150px] md:h-20 md:w-[300px] lg:h-24 lg:w-[340px] md:ml-24">
             <Image
               src="/logor.png"
               alt="MPCPCT — CPCT, CCC and typing exam practice"
@@ -195,21 +195,21 @@ function HeaderInner() {
       {/* Desktop Navigation */}
       <nav className="hidden md:block bg-[#290c52] text-white">
         <div className="flex items-center justify-between px-2 md:px-4 py-2 md:py-5 relative">
-          <ul className="flex flex-nowrap justify-start items-center space-x-1 md:space-x-4 lg:space-x-8 xl:space-x-12">
-            <li className="hover:bg-blue-700 px-2 md:px-3 py-1 rounded ml-0 md:ml-10 md:justify-start">
-              <a href="/" className="text-xs md:text-sm lg:text-base">Home</a>
+          <ul className="flex flex-1 min-w-0 flex-nowrap justify-between items-center gap-0.5 lg:gap-2 whitespace-nowrap mr-2 lg:mr-6 xl:mr-10">
+            <li className="hover:bg-blue-700 px-1.5 lg:px-2 xl:px-3 py-1 rounded ml-0 lg:ml-4 xl:ml-8">
+              <a href="/" className="text-xs lg:text-sm xl:text-base">Home</a>
             </li>
             <li className="relative">
               <button
                 type="button"
                 onClick={() => toggleDropdown("course")}
-                className="hover:bg-blue-700 px-2 md:px-3 py-1 rounded flex items-center gap-1 text-xs md:text-sm lg:text-base"
+                className="hover:bg-blue-700 px-1.5 lg:px-2 xl:px-3 py-1 rounded flex items-center gap-1 text-xs lg:text-sm xl:text-base"
                 aria-expanded={openDropdown === "course"}
                 aria-haspopup="true"
               >
                 Course
                 <span
-                  className={`transform transition-all duration-300 text-xs md:text-sm lg:text-base ${
+                  className={`transform transition-all duration-300 text-xs lg:text-sm xl:text-base ${
                     openDropdown === "course" ? "rotate-180 text-yellow-400" : "rotate-0 text-inherit"
                   }`}
                 >
@@ -222,27 +222,27 @@ function HeaderInner() {
                 }`}
               >
                 <li className="px-3 md:px-4 py-1.5 md:py-2 hover:bg-gray-200 cursor-pointer">
-                  <a href="/learning" className="text-xs md:text-sm lg:text-base">Learning</a>
+                  <a href="/learning" className="text-xs lg:text-sm xl:text-base">Learning</a>
                 </li>
                 <li className="px-3 md:px-4 py-1.5 md:py-2 hover:bg-gray-200 cursor-pointer">
-                  <a href="/skill_test" className="text-xs md:text-sm lg:text-base">Skill Test</a>
+                  <a href="/skill_test" className="text-xs lg:text-sm xl:text-base">Skill Test</a>
                 </li>
                 <li className="px-3 md:px-4 py-1.5 md:py-2 hover:bg-gray-200 cursor-pointer">
-                  <a href="/exam" className="text-xs md:text-sm lg:text-base">Exam Mode</a>
+                  <a href="/exam" className="text-xs lg:text-sm xl:text-base">Exam Mode</a>
                 </li>
                 <li className="px-3 md:px-4 py-1.5 md:py-2 hover:bg-gray-200 cursor-pointer">
-                  <a href={TOPIC_WISE_EXAM_URL} className="text-xs md:text-sm lg:text-base">Topic Wise MCQ</a>
+                  <a href={TOPIC_WISE_EXAM_URL} className="text-xs lg:text-sm xl:text-base">Topic Wise MCQ</a>
                 </li>
               </ul>
             </li>
             <li className="relative">
               <button
                 onClick={() => toggleDropdown("download")}
-                className="hover:bg-blue-700 px-2 md:px-3 py-1 rounded flex items-center gap-1 text-xs md:text-sm lg:text-base"
+                className="hover:bg-blue-700 px-1.5 lg:px-2 xl:px-3 py-1 rounded flex items-center gap-1 text-xs lg:text-sm xl:text-base"
               >
                 Download
                 <span
-                  className={`transform transition-all duration-300 text-xs md:text-sm lg:text-base ${
+                  className={`transform transition-all duration-300 text-xs lg:text-sm xl:text-base ${
                     openDropdown === "download" ? "rotate-180 text-yellow-400" : "rotate-0 text-inherit"
                   }`}
                 >
@@ -255,24 +255,24 @@ function HeaderInner() {
                 }`}
               >
                 <li className="px-3 md:px-4 py-1.5 md:py-2 hover:bg-gray-200 cursor-pointer">
-                  <a href="/notes?type=video_notes" className="text-xs md:text-sm lg:text-base">Video Notes</a>
+                  <a href="/notes?type=video_notes" className="text-xs lg:text-sm xl:text-base">Video Notes</a>
                 </li>
                 <li className="px-3 md:px-4 py-1.5 md:py-2 hover:bg-gray-200 cursor-pointer">
-                  <a href="/notes?type=pdf_notes" className="text-xs md:text-sm lg:text-base">Pdf Notes</a>
+                  <a href="/notes?type=pdf_notes" className="text-xs lg:text-sm xl:text-base">Pdf Notes</a>
                 </li>
                 <li className="px-3 md:px-4 py-1.5 md:py-2 hover:bg-gray-200 cursor-pointer">
-                  <a href="/notes?type=syllabus_pdf" className="text-xs md:text-sm lg:text-base">Syllabus PDF</a>
+                  <a href="/notes?type=syllabus_pdf" className="text-xs lg:text-sm xl:text-base">Syllabus PDF</a>
                 </li>
               </ul>
             </li>
             <li className="relative">
               <button
                 onClick={() => toggleDropdown("ourApp")}
-                className="hover:bg-blue-700 px-2 md:px-3 py-1 rounded flex items-center gap-1 text-xs md:text-sm lg:text-base"
+                className="hover:bg-blue-700 px-1.5 lg:px-2 xl:px-3 py-1 rounded flex items-center gap-1 text-xs lg:text-sm xl:text-base"
               >
                 Our App
                 <span
-                  className={`transform transition-all duration-300 text-xs md:text-sm lg:text-base ${
+                  className={`transform transition-all duration-300 text-xs lg:text-sm xl:text-base ${
                     openDropdown === "ourApp" ? "rotate-180 text-yellow-400" : "rotate-0 text-inherit"
                   }`}
                 >
@@ -285,30 +285,30 @@ function HeaderInner() {
                 }`}
               >
                 <li className="px-3 md:px-4 py-1.5 md:py-2 hover:bg-gray-200 cursor-pointer">
-                  <a href="/android" className="text-xs md:text-sm lg:text-base">Android App</a>
+                  <a href="/android" className="text-xs lg:text-sm xl:text-base">Android App</a>
                 </li>
                 <li className="px-3 md:px-4 py-1.5 md:py-2 hover:bg-gray-200 cursor-pointer">
-                  <a href="/android" className="text-xs md:text-sm lg:text-base">iOS App</a>
+                  <a href="/android" className="text-xs lg:text-sm xl:text-base">iOS App</a>
                 </li>
                 <li className="px-3 md:px-4 py-1.5 md:py-2 hover:bg-gray-200 cursor-pointer">
-                  <a href="/android" className="text-xs md:text-sm lg:text-base">App Features</a>
+                  <a href="/android" className="text-xs lg:text-sm xl:text-base">App Features</a>
                 </li>
               </ul>
             </li>
-            <li className="hover:bg-blue-700 px-2 md:px-3 py-1 rounded">
-              <a href="/about-us" className="text-xs md:text-sm lg:text-base">About us</a>
+            <li className="hover:bg-blue-700 px-1.5 lg:px-2 xl:px-3 py-1 rounded">
+              <a href="/about-us" className="text-xs lg:text-sm xl:text-base">About us</a>
             </li>
-            <li className="hover:bg-blue-700 px-2 md:px-3 py-1 rounded">
-              <a href="/payment-app" className="text-xs md:text-sm lg:text-base">Payment</a>
+            <li className="hover:bg-blue-700 px-1.5 lg:px-2 xl:px-3 py-1 rounded">
+              <a href="/payment-app" className="text-xs lg:text-sm xl:text-base">Payment</a>
             </li>
-            <li className="hover:bg-blue-700 px-2 md:px-3 py-1 rounded">
-              <a href="/contact-us" className="text-xs md:text-sm lg:text-base">Contact Us</a>
+            <li className="hover:bg-blue-700 px-1.5 lg:px-2 xl:px-3 py-1 rounded">
+              <a href="/contact-us" className="text-xs lg:text-sm xl:text-base">Contact Us</a>
             </li>
-            <li className="hover:bg-blue-700 px-2 md:px-3 py-1 rounded">
-              <a href="/faq" className="text-xs md:text-sm lg:text-base">FAQ</a>
+            <li className="hover:bg-blue-700 px-1.5 lg:px-2 xl:px-3 py-1 rounded">
+              <a href="/faq" className="text-xs lg:text-sm xl:text-base">FAQ</a>
             </li>
           </ul>
-          <div className="flex items-center space-x-2 md:space-x-3 lg:space-x-4 ml-2 md:ml-4">
+          <div className="flex shrink-0 items-center whitespace-nowrap space-x-2 md:space-x-3 lg:space-x-4 ml-auto">
             {isAuthenticated ? (
               <>
                 <a href="/profile" className="flex items-center gap-2 text-white hover:text-blue-300 transition-colors" title="Profile">
@@ -318,21 +318,21 @@ function HeaderInner() {
                     className="w-8 h-8 md:w-9 md:h-9 lg:w-10 lg:h-10 rounded-full border-2 border-white object-cover"
                   />
                   {userProfile?.name && (
-                    <span className="hidden sm:inline text-xs md:text-sm lg:text-base font-medium truncate max-w-[100px] lg:max-w-[120px]">{userProfile.name}</span>
+                    <span className="hidden sm:inline text-xs lg:text-sm xl:text-base font-medium truncate max-w-[90px] xl:max-w-[120px]">{userProfile.name}</span>
                   )}
                 </a>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="bg-red-500 text-white px-2 md:px-3 py-1 rounded hover:bg-red-600 transition-colors text-xs md:text-sm lg:text-base"
+                  className="bg-red-500 text-white px-1.5 lg:px-2 xl:px-3 py-1 rounded hover:bg-red-600 transition-colors text-xs lg:text-sm xl:text-base"
                 >
                   Logout
                 </button>
               </>
             ) : (
               <>
-                <a href="/login" className="bg-white text-black px-2 md:px-3 py-1 rounded hover:bg-gray-100 transition-colors text-xs md:text-sm lg:text-base">Login</a>
-                <a href="/signup" className="bg-blue-500 text-white px-2 md:px-3 py-1 rounded hover:bg-blue-600 transition-colors text-xs md:text-sm lg:text-base">Signup</a>
+                <a href="/login" className="bg-white text-black px-1.5 lg:px-2 xl:px-3 py-1 rounded hover:bg-gray-100 transition-colors text-xs lg:text-sm xl:text-base">Login</a>
+                <a href="/signup" className="bg-blue-500 text-white px-1.5 lg:px-2 xl:px-3 py-1 rounded hover:bg-blue-600 transition-colors text-xs lg:text-sm xl:text-base">Signup</a>
               </>
             )}
           </div>

@@ -5,6 +5,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+import LoginWelcomePopup from "./LoginWelcomePopup";
 
 const items = [
   { label: "Learning", img: "/lp.jpg" },
@@ -20,6 +21,7 @@ export default function HomePageClient() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -28,12 +30,14 @@ export default function HomePageClient() {
           credentials: 'include', // Ensure cookies are sent
         });
         setIsAuthenticated(response.ok);
+        setAuthChecked(true);
         // Don't log 401 errors - they're expected when not logged in
         if (!response.ok && response.status !== 401) {
           console.error("Auth check failed:", response.status);
         }
       } catch (error) {
         setIsAuthenticated(false);
+        setAuthChecked(true);
         // Only log unexpected errors
         if (error.name !== 'TypeError') {
           console.error("Auth check error:", error);
@@ -45,6 +49,7 @@ export default function HomePageClient() {
 
     const handleAuthStateChanged = (event) => {
       setIsAuthenticated(event.detail.isAuthenticated);
+      setAuthChecked(true);
     };
 
     window.addEventListener("authStateChanged", handleAuthStateChanged);
@@ -114,7 +119,17 @@ export default function HomePageClient() {
             detail: { isAuthenticated: true },
           })
         );
-        router.push("/profile");
+        if (data.redirectTo) {
+          router.push(`/verify-phone?returnTo=${encodeURIComponent("/")}`);
+        } else {
+          // Stay on the home page — the welcome popup will show.
+          setIsAuthenticated(true);
+          setAuthChecked(true);
+          setIsLoading(false);
+          setMobile("");
+          setPassword("");
+          router.refresh();
+        }
       }
     } catch (err) {
       setError("Something went wrong. Please try again later.");
@@ -126,6 +141,7 @@ export default function HomePageClient() {
 
   return (
     <>
+      <LoginWelcomePopup isAuthenticated={isAuthenticated} authChecked={authChecked} />
       <style jsx>{`
         /* ============================================
            FIXED LAYOUT MEDIA QUERIES - Desktop View
@@ -150,10 +166,10 @@ export default function HomePageClient() {
             line-height: 1.25 !important;
           }
 
+          /* Line 2 starts at the same left edge as "Empower Your Future" */
           .home-title-tagline {
-            text-align: center !important;
-            width: 100% !important;
-            margin-left: 0 !important;
+            text-align: left !important;
+            padding-left: 1.5rem !important;
           }
           
           .home-subtitle {
@@ -593,7 +609,7 @@ export default function HomePageClient() {
               <span className="block whitespace-nowrap text-center md:text-left md:ml-47 home-hero-line1">
                 Empower Your Future with MPCPCT
               </span>
-              <span className="block whitespace-nowrap text-center w-full mt-1 home-title-tagline md:-translate-x-24">
+              <span className="block whitespace-nowrap text-center md:text-left md:ml-47 mt-1 home-title-tagline">
                 CCC, CPCT &amp; Typing Practice
               </span>
             </h1>
@@ -697,7 +713,7 @@ export default function HomePageClient() {
                     </span>
                   </div>
 
-                  <GoogleAuthButton returnTo="/profile" label="Continue with Google" compact />
+                  <GoogleAuthButton returnTo="/" label="Continue with Google" compact className="!font-bold" />
 
                   <div className="relative">
                     <div className="absolute inset-0 flex items-center">
@@ -794,9 +810,9 @@ export default function HomePageClient() {
                       )}
                     </button>
 
-                    <p className="text-center text-xs sm:text-sm mt-3 text-gray-700">
+                    <p className="text-center text-xs sm:text-sm mt-3 text-gray-700 font-bold">
                       No account?{" "}
-                      <a href="/signup" className="text-[#290c52] font-semibold underline">
+                      <a href="/signup" className="text-[#290c52] font-bold underline">
                         Sign Up
                       </a>
                     </p>

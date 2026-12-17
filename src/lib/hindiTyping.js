@@ -314,6 +314,21 @@ export function normalizeDevanagariOrder(text, keepIAfterVowel = false) {
   return composeAWithMatra(out, parkedShortI);
 }
 
+/**
+ * Canonical form of a Hindi word for comparing typed text with the passage.
+ * Two words that look the same can differ in Unicode (precomposed nukta letters
+ * like क़ vs क+़, zero-width joiners, ि order, अ+ा vs आ, | vs ।).
+ */
+export function hindiCompareKey(word) {
+  if (!word) return '';
+  let s = word
+    .normalize('NFC')
+    .replace(/[​-‍⁠﻿]/g, '')
+    .replace(/\|/g, '।');
+  s = normalizeDevanagariOrder(s, false);
+  return s.normalize('NFC');
+}
+
 /** Same as normalizeDevanagariOrder, keeping the caret with the typed syllable. */
 export function normalizeDevanagariWithCursor(text, cursor) {
   const value = text || '';
@@ -879,12 +894,18 @@ export class HindiTypingConverter {
       return null; // Nothing to delete
     }
     
-    // Delete previous Unicode cluster
-    const clusterStart = getPreviousClusterStart(currentText, selectionStart);
+    // Delete one character only: "कि" -> "क" (matra first, then the letter),
+    // like real CPCT typing. Zero-width joiners go together with the char before them.
+    let deleteStart = selectionStart - 1;
+    while (deleteStart > 0) {
+      const code = currentText.charCodeAt(deleteStart);
+      if (code === 0x200C || code === 0x200D) deleteStart--;
+      else break;
+    }
     return {
-      deleteStart: clusterStart,
-      deleteLength: selectionStart - clusterStart,
-      newCursorPos: clusterStart
+      deleteStart,
+      deleteLength: selectionStart - deleteStart,
+      newCursorPos: deleteStart
     };
   }
 

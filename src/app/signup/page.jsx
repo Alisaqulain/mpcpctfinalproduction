@@ -73,7 +73,7 @@ function SignupForm() {
         const res = await fetch("/api/profile");
         if (res.ok) {
           const data = await res.json();
-          const returnTo = searchParams.get("redirect") || "/profile";
+          const returnTo = searchParams.get("redirect") || "/";
           if (!data.user?.isPhoneVerified) {
             router.push(`/verify-phone?returnTo=${encodeURIComponent(returnTo)}`);
           } else {
@@ -98,7 +98,7 @@ function SignupForm() {
     );
   }
 
-  const redirectUrl = searchParams.get("redirect") || "/profile";
+  const redirectUrl = searchParams.get("redirect") || "/";
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -457,7 +457,7 @@ function SignupForm() {
               Already have an account?{" "}
               <a
                 href={`/login${
-                  redirectUrl !== "/profile"
+                  redirectUrl !== "/"
                     ? `?redirect=${encodeURIComponent(redirectUrl)}`
                     : ""
                 }`}
